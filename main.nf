@@ -147,7 +147,8 @@ workflow.onComplete {
     //TODO: use templates
     //TODO: move in EmailHelper class
         if (!workflow.success) {
-            def statusMessage = (workflow.exitStatus != null || workflow.errorReport == "QC step failed") 
+            // neither of these errors has a task exit status, but both are failures
+            def statusMessage = (workflow.exitStatus != null || workflow.errorReport == "QC step failed" || "${workflow.errorReport}".startsWith("No chunks left to impute")) 
             ? "failed" 
             : "canceled"
 

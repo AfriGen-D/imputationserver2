@@ -89,6 +89,17 @@ workflow IMPUTATION {
             )
 
         minimac_in_ch = density_branched.keep.map { it[0..5] }.mix(by_sites.no_sites)
+
+        // If the filter drops every chunk, MINIMAC4 never runs and the run would
+        // end as a success with no results. Fail it instead. The check needs a
+        // dropped chunk, so an empty input after a failed QC keeps its own error.
+        minimac_in_ch.count()
+            .combine(density_branched.drop.count())
+            .subscribe { kept, dropped ->
+                if (kept == 0 && dropped > 0) {
+                    error "No chunks left to impute: all ${dropped} chunk(s) have too few typed sites that overlap the reference panel"
+                }
+            }
     } else {
         minimac_in_ch = phased_m3vcf_ch
     }

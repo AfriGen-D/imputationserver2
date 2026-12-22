@@ -141,6 +141,13 @@ sent to Minimac4 where it would abort the **entire** multi-chromosome run with a
 non-zero exit. The rest of the run completes normally and the skipped region is
 recorded for you.
 
+If **every** chunk is skipped there is nothing to impute, and the job fails with:
+
+```text
+No chunks left to impute: all <N> chunk(s) have too few typed sites that
+overlap the reference panel
+```
+
 ### Why the region is skipped rather than imputed
 
 Two reasons, both intentional:
