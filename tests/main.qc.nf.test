@@ -75,6 +75,13 @@ nextflow_pipeline {
             assert workflow.failed
 
             assert file("${outputDir}/statistics/snps-typed-only.txt").exists()
+
+            // the summary counts the chunks QC excluded
+            assert file("${outputDir}/chunks_summary.txt").text.contains("Chunks excluded: 4")
+
+            // the final error line keeps the reason, including the "< N SNPs" part
+            def errorLine = workflow.stdout.find { it.contains("Imputation job failed") }
+            assert errorLine.contains("4 Chunk(s) excluded: < 10000 SNPs")
             
             def log = file("${outputDir}/qc_report.txt")
 
