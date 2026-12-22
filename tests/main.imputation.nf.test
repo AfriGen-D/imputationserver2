@@ -876,6 +876,50 @@ nextflow_pipeline {
 
         }
 
-    }    
+    }
+
+    test("Should fail when every chunk is skipped for low overlap") {
+
+        when {
+            params {
+                project  = "testAllChunksSkipped"
+                build = "hg19"
+                files = "$projectDir/tests/data/input/chr20-phased/*.vcf.gz"
+                allele_frequency_population = "eur"
+                password = PASSWORD
+                refpanel_yaml = "$projectDir/tests/data/refpanels/hapmap2/cloudgene.yaml"
+                output = "${outputDir}"
+                phasing = [
+                    engine: "no_phasing"
+                ]
+                imputation = [
+                    enabled: true,
+                    window: 500000,
+                    minimac_min_ratio: 0.99,
+                    skip_lowdensity_chunks: true,
+                    min_r2: 0,
+                    meta: false,
+                    md5: false,
+                    create_index: false,
+                    decay: 0,
+                    prob_threshold: -1,
+                    prob_threshold_s1: -1,
+                    diff_threshold: -1,
+                    min_recom: -1
+                ]
+            }
+        }
+
+        then {
+            assert workflow.failed
+
+            def errorLine = workflow.stdout.find { it.contains("Imputation job failed") }
+            assert errorLine.contains("No chunks left to impute")
+
+            assert file("${outputDir}/chunks-skipped-imputation.txt").exists()
+            assert !file("${outputDir}/chr_20.zip").exists()
+        }
+
+    }
 
 }
