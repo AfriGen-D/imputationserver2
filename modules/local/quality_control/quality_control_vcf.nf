@@ -85,15 +85,16 @@ process QUALITY_CONTROL_VCF {
 
     # Emit chunks_summary.txt -- chunk counts aren't in qc_report.txt, but the
     # metafiles dir has one row per passing chunk and chunks-excluded.txt has
-    # one row per excluded chunk. Surface these so downstream consumers (WES,
+    # a header plus one row per excluded chunk. Surface these so downstream consumers (WES,
     # FedImpute) can show chunk-level QC status.
     chunks_passed=0
     chunks_excluded=0
     if [[ -d "${metaFilesDir}" ]]; then
         chunks_passed=\$(cat ${metaFilesDir}/* 2>/dev/null | wc -l | tr -d ' ')
     fi
-    if [[ -s chunks-excluded.txt ]]; then
-        chunks_excluded=\$(wc -l < chunks-excluded.txt | tr -d ' ')
+    # written to the statistics dir, with a header row
+    if [[ -s ${statisticsDir}/chunks-excluded.txt ]]; then
+        chunks_excluded=\$(tail -n +2 ${statisticsDir}/chunks-excluded.txt | wc -l | tr -d ' ')
     fi
     chunks_total=\$((chunks_passed + chunks_excluded))
     {

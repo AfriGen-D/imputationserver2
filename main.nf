@@ -164,17 +164,17 @@ workflow.onComplete {
             }
 
         // Surface a specific reason for QC failures by reading the published
-        // qc_output.txt (the QC sub-process's stdout normally stays in its
-        // work dir and never reaches the parent stdout that WES captures).
+        // qc_report.txt. The QC tool runs with --report, so its messages go to
+        // that file and not to the process stdout.
         def errorDetail = workflow.errorReport ?: ""
         if (errorDetail == "QC step failed") {
-            def qcFile = new File("${params.output}/qc_output.txt")
+            def qcFile = new File("${params.output}/qc_report.txt")
             if (qcFile.exists()) {
                 def text = qcFile.text
                 def m = text =~ /(?s)::group type=error::\s*\n?(.*?)::endgroup::/
                 if (m.find()) {
                     def block = m.group(1).trim()
-                        .replaceAll(/<[^>]+>/, '')         // strip HTML tags
+                        .replaceAll(/<\/?[A-Za-z][^>]*>/, '') // strip HTML tags, keep "< 10000 SNPs"
                         .replaceAll(/\s*\n+\s*/, '; ')     // newlines -> '; '
                         .replaceAll(/;\s*;+/, ';')         // collapse repeats
                     if (block) {
