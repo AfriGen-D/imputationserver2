@@ -174,7 +174,7 @@ workflow.onComplete {
                 def m = text =~ /(?s)::group type=error::\s*\n?(.*?)::endgroup::/
                 if (m.find()) {
                     def block = m.group(1).trim()
-                        .replaceAll(/<[^>]+>/, '')         // strip HTML tags
+                        .replaceAll(/<\/?[A-Za-z][^>]*>/, '') // strip HTML tags, keep "< 10000 SNPs"
                         .replaceAll(/\s*\n+\s*/, '; ')     // newlines -> '; '
                         .replaceAll(/;\s*;+/, ';')         // collapse repeats
                     if (block) {
